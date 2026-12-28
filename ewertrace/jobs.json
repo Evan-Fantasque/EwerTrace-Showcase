@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "timing-lab-v1",
+  "jobs": [
+    {
+      "id": "probe", "actionId": 1, "name": "Short probe", "priority": 1,
+      "source": "demo/ring", "framesIncludingTrigger": 1,
+      "sourceWindow": {"maxFrames": 2, "maxSeconds": 0.1}
+    },
+    {
+      "id": "context", "actionId": 1, "name": "Include two previous presents", "priority": 2,
+      "source": "demo/ring", "framesIncludingTrigger": 3,
+      "sourceWindow": {"maxFrames": 4, "maxSeconds": 0.2}
+    },
+    {
+      "id": "extended", "actionId": 1, "name": "Longer lead-in", "priority": 3,
+      "source": "demo/ring", "framesIncludingTrigger": 5,
+      "sourceWindow": {"maxFrames": 6, "maxSeconds": 0.3}
+    }
+  ]
+}

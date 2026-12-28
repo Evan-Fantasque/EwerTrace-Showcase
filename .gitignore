@@ -1,0 +1,27 @@
+# Only the reviewed source tree belongs in a public checkout.
+*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/index.html
+!/demo/
+!/demo/cases.js
+!/demo/style.css
+!/demo/view.js
+!/docs/preview.png
+!/docs/preview.en.png
+!/README.md
+!/README.en.md
+!/docs/
+!/docs/*.md
+!/ewertrace/
+!/ewertrace/*.py
+!/ewertrace/jobs.json
+!/tests/
+!/tests/*.py
+!/scripts/
+!/scripts/*.py
+!/scripts/sdk-smoke.mjs
+!/.github/
+!/.github/workflows/
+!/.github/workflows/check.yml

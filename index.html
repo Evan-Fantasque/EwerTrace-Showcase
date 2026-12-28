@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title data-en="EwerTrace Showcase · Cross-engine VFX diagnostics">EwerTrace Showcase · 跨引擎特效诊断</title>
+  <link rel="stylesheet" href="demo/style.css">
+  <script src="demo/cases.js" defer></script>
+  <script src="demo/view.js" defer></script>
+</head>
+<body>
+<header>
+  <span class="brand"><i aria-hidden="true"></i>EwerTrace</span>
+  <span class="label">SHOWCASE</span>
+  <span class="mode" data-en="Offline replay · Synthetic captures">离线回放 · 合成采集数据</span>
+  <button id="language" lang="en" type="button">English</button>
+</header>
+<section class="intro" aria-labelledby="purpose">
+  <h1 id="purpose" data-en="Verifying real-time effects across game engines">跨引擎实时特效迁移与还原验证</h1>
+  <p data-en="Why does a ring flicker after a port? An agent uses six MCP tools to check pose and draw timing, then collects missing frames for comparison.">光环迁移后为何闪烁？EwerTrace 让 Agent 通过六个 MCP 工具核对姿态与绘制时序，在缺帧时补采，帮助开发者逐帧对照两个引擎的表现。</p>
+  <details id="uses">
+    <summary data-en="Explore five applications and a sample investigation">查看五类应用场景与排查任务</summary>
+    <div class="applications">
+      <dl lang="zh-CN">
+        <dt>特效还原</dt><dd>比对同一时刻的粒子位置、尺寸、旋转与存续时间。</dd>
+        <dt>动画同步</dt><dd>核对发射点是否跟随正确的角色骨骼和武器挂点。</dd>
+        <dt>渲染诊断</dt><dd>排查透明排序、深度遮挡和穿入地面时的边缘淡出。</dd>
+        <dt>自动化回归</dt><dd>在相同机位和播放条件下复测，量化修复前后的差异。</dd>
+        <dt>自主调研</dt><dd>根据缺口决定重试、补采或停止，保留每次决策的依据。</dd>
+      </dl>
+      <dl lang="en">
+        <dt>VFX fidelity</dt><dd>Compare particle positions, sizes, rotations and lifetimes.</dd>
+        <dt>Animation</dt><dd>Check effect origins against bones and weapon sockets.</dd>
+        <dt>Rendering</dt><dd>Investigate layer order, occlusion and fading near surfaces.</dd>
+        <dt>Regression</dt><dd>Measure the change after a fix under matched conditions.</dd>
+        <dt>Agent decisions</dt><dd>Retry, resample or stop based on the evidence and budget.</dd>
+      </dl>
+      <div class="brief">
+        <h3 data-en="Example task for the full capture environment">完整采集环境中的任务示例</h3>
+        <blockquote data-en="Keep the camera, seed and playback time fixed. Compare the full effect, the ring alone and both forced layer orders. Find the first brightness reversal, then repeat the test after the fix.">固定机位、随机种子与播放时刻，对比完整特效、单独的光环和两种透明绘制顺序，找出亮度开始反转的帧，并在修复后复测。</blockquote>
+        <p data-en="Six successive frames alternately matched two reference images with different layer orders. Changing only the sort order reduced the peak brightness reversal in one view from 8.78 to 0.26. These are aggregate measurements from the investigation.">实测中，连续六帧交替匹配两种绘制顺序。仅调整排序后，一个视角下的亮度反转峰值从 8.78 降至 0.26。数值来自原排查的脱敏汇总。</p>
+      </div>
+    </div>
+  </details>
+</section>
+<main>
+  <aside>
+    <h2 data-en="Agent decisions">Agent 采集决策</h2>
+    <p data-en="Explore eight synthetic runs of the capture policy. The viewer replays tool calls without a live renderer.">选择场景，逐步查看 Agent 如何处理合成采集数据。</p>
+    <nav id="cases" aria-label="回放场景"></nav>
+  </aside>
+  <article>
+    <section aria-live="polite">
+      <div class="line"><span id="meta"></span><strong id="outcome"></strong></div>
+      <h2 id="question"></h2>
+      <p id="answer"></p>
+    </section>
+    <section class="timeline">
+      <div class="line"><h3 data-en="Tool calls">工具调用顺序</h3><span id="counts"></span></div>
+      <div id="calls" role="group" aria-label="选择一次工具调用"></div>
+      <div class="line guide">
+        <span data-en="Click a step or press ← →">点选步骤或按 ← → 切换</span>
+        <span><button id="prev" data-en="Previous">上一步</button> <button id="next" data-en="Next">下一步</button></span>
+      </div>
+    </section>
+    <section class="detail" aria-live="polite">
+      <div class="line"><h3 id="tool"></h3><span id="position"></span></div>
+      <p id="explain"></p>
+      <div class="pair">
+        <div><h4 data-en="Request parameters">请求参数</h4><pre id="args"></pre></div>
+        <div><h4 data-en="Response fields">返回字段</h4><pre id="result"></pre></div>
+      </div>
+    </section>
+    <div class="reproduce">
+      <h3 data-en="Run with Python">用 Python 复现</h3>
+      <code id="command"></code>
+    </div>
+    <details id="efficiency">
+      <summary data-en="Why capture again? How much work does the agent save?">为什么补采？能省几次操作？</summary>
+      <div lang="en">
+        <p>Checking the subject, draw counts and history during capture helps catch missing evidence before analysis begins.</p>
+        <p>In a separate four-frame test, trying each window took three captures and fifteen tool calls. Skipping the two-frame window reduced that to two captures and eleven calls. The two strategies tied for a two-frame goal. Starting with the largest window took just one capture and seven calls, but skipped the initial check with a small sample.</p>
+        <p>These figures count operations in a synthetic replay. Live performance was not measured. Run the comparison from the repository root.</p>
+      </div>
+      <div lang="zh-CN">
+        <p>目标是在现场就发现漏帧，省去人工逐一检查文件、判断是否重采的步骤。录制成功后，Agent 还会核对记录主体、绘制计数和历史帧数。</p>
+        <p>在独立的四帧目标对照中，逐档尝试需要三次采集、十五次工具调用。Agent 跳过两帧档，只需两次采集、十一次调用。两帧目标下两种策略打平。直接选最大窗口只需一次采集、七次调用，但缺少先用短窗口验证来源的机会。</p>
+        <p>这些是合成回放的操作次数，未测量实机耗时。可在仓库根目录执行以下命令复核。</p>
+      </div>
+      <code>python -m scripts.compare_plans</code>
+    </details>
+  </article>
+</main>
+<footer><span data-en="Recorded locally between the policy agent and an MCP subprocess. The viewer shows selected fields. R, C and V identify requests, captures and catalog digests within each run.">记录来自本地 Agent 与 MCP 子进程，页面仅回放已导出的字段。R、C、V 分别代指请求、采集与目录摘要，编号在各场景内独立。</span><a href="LICENSE">MITNC-1.0</a></footer>
+<noscript>请启用本地 JavaScript 以查看回放。 Enable JavaScript to view the offline replay.</noscript>
+</body>
+</html>
